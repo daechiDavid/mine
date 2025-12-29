@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#81C784"> <!-- [수정] 메타 테마 컬러 그린으로 변경 -->
+    <meta name="description" content="논리력을 키우는 지뢰찾기">
+    <title>지뢰 찾기 (Green Ver.)</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            /* [수정] 전체 테마를 그린(Green) 톤으로 재구성 */
+            --bg-color: #F1F8E9;      /* 배경: 아주 연한 연두색 */
+            --primary-pastel: #81C784; /* 메인: 산뜻한 파스텔 그린 (기존 핑크 대체) */
+            --secondary-pastel: #C8E6C9; /* 보조: 옅은 그린 */
+            --accent-pastel: #388E3C;  /* 강조: 짙은 숲색 (텍스트/아이콘 강조용) */
+            --text-color: #33691E;     /* 텍스트: 짙은 올리브 그린 */
+            
+            /* [가시성 유지] 닫힌 칸과 열린 칸의 대비 명확화 */
+            --grid-line: #AED581;     /* 그리드: 중간 톤의 연두색 */
+            --cell-bg: #DCEDC8;       /* 닫힌 칸: 눈에 띄는 연두색 (흰색과 대비됨) */
+            --cell-revealed: #ffffff; /* 열린 칸: 완전한 흰색 */
+            
+            --cell-size: 32px;
+            --header-shadow: rgba(0,0,0,0.05);
+            --bg-image: none;
+            
+            --btn-bg: #ffffff;
+            --btn-text: #33691E;
+            
+            --fixed-max-width: 550px; 
+            
+            /* 숫자 색상은 가독성을 위해 기존 유지 */
+            --num-1: #5e8bbd; --num-2: #388E3C; --num-3: #e5534b; --num-4: #7B1FA2;
+            --num-5: #ff9800; --num-6: #009688; --num-7: #424242; --num-8: #795548;
+        }
+
+        /* --- 테마 설정 (기타 테마는 유지하되 기본값을 그린으로 설정함) --- */
+        body.theme-cafe { 
+            --bg-color: #f7ede2; --primary-pastel: #d4a373; --secondary-pastel: #faedcd; --accent-pastel: #b08968; --text-color: #582f0e; 
+            --grid-line: #cfb198; --cell-bg: #ebdccf; --cell-revealed: #ffffff; 
+            --btn-bg: #fffdf5; --btn-text: #582f0e; --header-bg: rgba(255,253,245,0.9); 
+        }
+        body.theme-dark { 
+            --bg-color: #1a1b26; --primary-pastel: #f7768e; --secondary-pastel: #414868; --accent-pastel: #7aa2f7; --text-color: #c0caf5; 
+            --grid-line: #565f89; --cell-bg: #323857; --cell-revealed: #1a1b26; 
+            --btn-bg: #3d405b; --btn-text: #ffffff; --header-bg: rgba(26, 27, 38, 0.9);
+        }
+        body.theme-sea { 
+            --bg-color: #e0f2fe; --primary-pastel: #0ea5e9; --secondary-pastel: #7dd3fc; --accent-pastel: #0369a1; --text-color: #0c4a6e; 
+            --grid-line: #90cdf4; --cell-bg: #cceeff; --cell-revealed: #ffffff; 
+            --btn-bg: #f0f9ff; --btn-text: #0c4a6e; --header-bg: rgba(240, 249, 255, 0.9); 
+        }
+        body.theme-galaxy { 
+            --bg-color: #0f172a; --primary-pastel: #fb7185; --secondary-pastel: #334155; --accent-pastel: #818cf8; --text-color: #f1f5f9; 
+            --grid-line: #475569; --cell-bg: #28354f; --cell-revealed: #0f172a; 
+            --btn-bg: #1e293b; --btn-text: #f1f5f9; --header-bg: rgba(15, 23, 42, 0.9); 
+        }
+        body.theme-strawberry { 
+            --bg-color: #fff1f2; --primary-pastel: #fb7185; --secondary-pastel: #fecdd3; --accent-pastel: #e11d48; --text-color: #881337; 
+            --grid-line: #fda4af; --cell-bg: #ffe4e6; --cell-revealed: #ffffff; 
+            --btn-bg: #fff5f5; --btn-text: #881337; --header-bg: rgba(255, 241, 242, 0.9); 
+        }
+        body.theme-forest { 
+            /* 숲 테마는 기본 테마와 유사하지만 더 진한 톤 */
+            --bg-color: #f0fdf4; --primary-pastel: #22c55e; --secondary-pastel: #bbf7d0; --accent-pastel: #15803d; --text-color: #14532d; 
+            --grid-line: #86efac; --cell-bg: #dcfce7; --cell-revealed: #ffffff; 
+            --header-bg: rgba(240, 253, 244, 0.9); 
+        }
+        body.theme-orange { 
+            --bg-color: #fff7ed; --primary-pastel: #f97316; --secondary-pastel: #ffedd5; --accent-pastel: #c2410c; --text-color: #7c2d12; 
+            --grid-line: #fdba74; --cell-bg: #ffedd5; --cell-revealed: #ffffff; 
+            --btn-bg: #fffaf5; --btn-text: #7c2d12; --header-bg: rgba(255, 247, 237, 0.9); 
+        }
+        body.theme-rainbow { 
+            --bg-color: #fafafa; --primary-pastel: #8b5cf6; --secondary-pastel: #e9d5ff; --accent-pastel: #d946ef; --text-color: #4c1d95; 
+            --grid-line: #ddd6fe; --cell-bg: #f3e8ff; --cell-revealed: #ffffff; 
+            --btn-bg: #ffffff; --btn-text: #4c1d95; --header-bg: rgba(250, 250, 250, 0.9); 
+        }
+
+        * {
+            box-sizing: border-box; touch-action: manipulation; user-select: none;
+            -webkit-user-select: none; font-family: 'Gowun Dodum', sans-serif;
+            -webkit-tap-highlight-color: transparent; scrollbar-width: none;
+        }
+        *::-webkit-scrollbar { display: none; }
+
+        body {
+            margin: 0; padding: 0; background-color: var(--bg-color); 
+            background-image: var(--bg-image); background-size: var(--bg-image-size, auto);
+            color: var(--text-color); display: flex; flex-direction: column; align-items: center;
+            height: 100vh; overflow: hidden; transition: all 0.4s ease;
+        }
+        .hidden { display: none !important; }
+        
+        button { font-family: 'Gaegu', cursive; border: none; cursor: pointer; transition: transform 0.1s; }
+        button:active { transform: scale(0.95); }
+
+        .pastel-btn {
+            background: var(--btn-bg); border: 2px solid var(--accent-pastel); border-radius: 12px;
+            padding: 8px 12px; font-size: 1rem; color: var(--btn-text);
+            box-shadow: 0 3px 0 var(--accent-pastel); white-space: nowrap; transition: background 0.4s, color 0.4s, border-color 0.4s;
+        }
+        .pastel-btn:active { box-shadow: 0 0 0 var(--accent-pastel); transform: translateY(3px); }
+
+        .one-line-box {
+            background: var(--btn-bg); padding: 5px 15px; border-radius: 18px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.06); border: 2px solid var(--primary-pastel);
+            width: 95%; max-width: var(--fixed-max-width); 
+            display: flex; align-items: center; gap: 10px;
+            height: 55px; overflow: hidden; transition: all 0.4s;
+        }
+
+        #common-user-dashboard {
+            width: 95%; max-width: var(--fixed-max-width);
+            display: flex; justify-content: center;
+        }
+        
+        .dashboard-stats {
+            display: flex; flex-direction: row; align-items: center; justify-content: center;
+            padding-right: 12px; border-right: 2px solid rgba(0,0,0,0.05); gap: 8px;
+            height: 100%;
+        }
+        
+        .user-info-group {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 1; 
+            min-width: 0;   
+            max-width: 100%; 
+        }
+
+        #home-username, .stats-username {
+            white-space: nowrap; 
+            overflow: hidden;
+            text-overflow: ellipsis; 
+            font-family: 'Gaegu'; 
+            font-weight: bold;
+            font-size: clamp(0.9rem, 3vw, 1.2rem); 
+            flex: 0 1 auto; 
+            min-width: 0; 
+            max-width: 120px; 
+            text-align: right;
+        }
+
+        @keyframes char-bob {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .character-hud {
+            font-size: 2.2rem; cursor: pointer; line-height: 1; transition: 0.2s;
+            display: flex; align-items: center; justify-content: center;
+            animation: char-bob 2s ease-in-out infinite;
+        }
+        .character-hud.dead { opacity: 0.6; animation: none; }
+
+        .user-coin-display {
+            font-family: 'Gaegu'; font-size: 1.4rem; font-weight: bold;
+            display: flex; align-items: center; gap: 4px; color: var(--btn-text);
+            padding: 0; border: none; background: transparent;
+        }
+        .user-coin-display i { font-size: 1.2rem; color: #FFD700; }
+
+        .input-container {
+            position: relative; flex: 1; height: 100%; display: flex; align-items: center;
+        }
+        .user-input {
+            width: 100%; border: none; background: transparent; padding: 3px; 
+            font-family: 'Gaegu'; font-size: 1.3rem; color: var(--btn-text); outline: none; 
+            text-align: right; z-index: 2;
+        }
+        .custom-placeholder {
+            position: absolute; right: 5px; left: auto; font-family: 'Gaegu'; font-size: 1.2rem;
+            color: #ccc; font-weight: bold; pointer-events: none; z-index: 1;
+            white-space: nowrap; transition: opacity 0.2s;
+            text-align: right;
+            animation: panning-text-right 3s infinite ease-in-out;
+        }
+        .user-input:focus + .custom-placeholder,
+        .user-input:not(:placeholder-shown) + .custom-placeholder {
+            opacity: 0;
+        }
+        @keyframes panning-text-right {
+            0% { text-indent: 0px; }
+            33% { text-indent: -15px; }
+            66% { text-indent: 10px; }
+            100% { text-indent: 0px; }
+        }
+
+        .action-btn { 
+            padding: 6px 12px; border-radius: 10px; font-size: 0.85rem; font-weight: bold; border: none;
+            box-shadow: 0 2px 0 rgba(0,0,0,0.1); margin-left: 3px; cursor: pointer; white-space: nowrap;
+        }
+        .btn-register { background: var(--primary-pastel); color: white; padding: 6px 15px; font-size: 0.95rem; }
+        
+        .btn-reset { 
+            background: transparent; 
+            color: var(--btn-text); 
+            border: none;
+            padding: 5px; 
+            font-size: 1.3rem; 
+            box-shadow: none; 
+            white-space: nowrap; 
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        .btn-reset:hover {
+            transform: rotate(180deg);
+            background: transparent;
+        }
+        
+        .btn-go { background: var(--accent-pastel); color: white; padding: 6px 18px; font-size: 0.95rem; }
+
+        .anim-element {
+            position: absolute; pointer-events: none; z-index: 50; font-size: 1.8rem;
+            left: 50%; top: 50%; transform: translate(-50%, -50%);
+            font-family: "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
+        }
+        
+        @keyframes dig-motion {
+            0% { transform: translate(10%, -150%) rotate(10deg); opacity: 0; } 
+            10% { opacity: 1; }
+            20% { transform: translate(-30%, -80%) rotate(-45deg); } 
+            35% { transform: translate(-10%, -120%) rotate(-10deg); } 
+            50% { transform: translate(-30%, -80%) rotate(-45deg); }
+            65% { transform: translate(-10%, -120%) rotate(-10deg); } 
+            80% { transform: translate(-50%, -60%) rotate(-50deg) scale(1.2); }
+            100% { transform: translate(-50%, -60%) rotate(-50deg) scale(1.2); opacity: 0; }
+        }
+        .anim-shovel { animation: dig-motion 0.5s ease-in-out forwards; }
+
+        @keyframes plant-motion {
+            0% { transform: translate(var(--start-x, 100px), var(--start-y, -200px)) rotate(45deg) scale(0.5); opacity: 1; }
+            15% { transform: translate(-50%, -50%) rotate(-20deg) scale(1); opacity: 1; }
+            20% { transform: translate(-50%, -50%) rotate(18deg); }
+            25% { transform: translate(-50%, -50%) rotate(-16deg); }
+            30% { transform: translate(-50%, -50%) rotate(14deg); }
+            35% { transform: translate(-50%, -50%) rotate(-12deg); }
+            40% { transform: translate(-50%, -50%) rotate(10deg); }
+            45% { transform: translate(-50%, -50%) rotate(-9deg); }
+            50% { transform: translate(-50%, -50%) rotate(8deg); }
+            55% { transform: translate(-50%, -50%) rotate(-7deg); }
+            60% { transform: translate(-50%, -50%) rotate(6deg); }
+            65% { transform: translate(-50%, -50%) rotate(-5deg); }
+            70% { transform: translate(-50%, -50%) rotate(4deg); }
+            75% { transform: translate(-50%, -50%) rotate(-3deg); }
+            80% { transform: translate(-50%, -50%) rotate(2deg); }
+            85% { transform: translate(-50%, -50%) rotate(-1deg); }
+            100% { transform: translate(-50%, -50%) rotate(0deg); opacity: 1; }
+        }
+        .anim-flag { 
+            animation: plant-motion 1.0s cubic-bezier(0.22, 1, 0.36, 1) forwards; 
+            transform-origin: 50% 100%;
+            font-size: 1.5rem;
+        }
+
+        @keyframes shake-screen {
+            0% { transform: translate(0, 0); }
+            10% { transform: translate(-5px, -5px); }
+            20% { transform: translate(5px, 5px); }
+            30% { transform: translate(-5px, 5px); }
+            40% { transform: translate(5px, -5px); }
+            50% { transform: translate(-5px, 0); }
+            60% { transform: translate(5px, 0); }
+            70% { transform: translate(0, 5px); }
+            80% { transform: translate(0, -5px); }
+            100% { transform: translate(0, 0); }
+        }
+        .shake-effect { animation: shake-screen 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+
+        #home-screen {
+            width: 100%; height: 100%; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; background: var(--bg-color); 
+            background-image: var(--bg-image); background-size: var(--bg-image-size, auto);
+            z-index: 100; padding: 10px; overflow-y: auto;
+        }
+        .main-title {
+            font-family: 'Gaegu', cursive; font-size: 3.5rem; color: var(--primary-pastel);
+            text-shadow: 2px 2px 0 #fff, 4px 4px 0 rgba(0,0,0,0.1); margin: 0;
+            animation: float 3s ease-in-out infinite;
+        }
+        .sub-title { font-size: 1.1rem; opacity: 0.7; margin-top: 5px; }
+
+        .menu-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr);
+            gap: 12px; width: 100%; max-width: 360px; padding: 10px;
+        }
+        .menu-card {
+            background: var(--btn-bg); border-radius: 20px; padding: 15px;
+            text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            cursor: pointer; transition: all 0.2s;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            border: 2px solid transparent; min-height: 120px; color: var(--btn-text);
+        }
+        .menu-card:hover { transform: translateY(-3px); border-color: var(--primary-pastel); }
+        .menu-card i { font-size: 2.5rem; margin-bottom: 8px; color: var(--accent-pastel); }
+        .menu-card h3 { margin: 0; font-family: 'Gaegu', cursive; font-size: 1.2rem; }
+
+        header {
+            display: flex; flex-direction: column; align-items: center; padding: 10px 15px;
+            background: rgba(255,255,255,0.7); 
+            box-shadow: 0 2px 8px var(--header-shadow);
+            z-index: 100; flex-shrink: 0; backdrop-filter: blur(5px); width: 100%;
+        }
+        .header-top {
+            width: 95%; max-width: var(--fixed-max-width); 
+            display: flex; justify-content: center; align-items: center; 
+            min-height: 45px;
+        }
+        
+        .header-title { 
+            font-family: 'Gaegu'; font-size: 2rem; font-weight: bold; color: var(--primary-pastel);
+            text-shadow: 1px 1px 0 #fff; margin: 0; cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .header-title:active { transform: scale(0.95); }
+
+        .nav-tabs { 
+            display: flex; gap: 4px; 
+            width: 95%; max-width: var(--fixed-max-width); 
+            justify-content: center; margin-top: 10px; 
+        }
+        .nav-btn {
+            padding: 6px 5px; border-radius: 12px; font-weight: bold; color: #aaa; 
+            font-size: 0.8rem; background: transparent; border: 1px solid transparent; transition: 0.2s; 
+            font-family: 'Gaegu'; flex: 1; text-align: center;
+            white-space: nowrap;
+        }
+        .nav-btn.active { background: var(--primary-pastel); color: white; border-color: var(--primary-pastel); box-shadow: 0 3px 0 rgba(0,0,0,0.1); transform: translateY(-1px); }
+        
+        .app-container {
+            display: flex; flex: 1; width: 100%; margin: 0 auto;
+            padding: 10px; gap: 10px; flex-direction: column; align-items: center;
+            overflow-y: auto; 
+            overflow-x: hidden;
+            padding-bottom: 40px;
+        }
+        
+        .tools-panel { 
+            width: 95%; max-width: var(--fixed-max-width); 
+            display: none; flex-direction: column; gap: 8px; 
+            align-items: center;
+        }
+        .tools-panel.active { display: flex; }
+        .tool-section { 
+            background: var(--btn-bg); border-radius: 15px; padding: 10px; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); width: 100%;
+            display: flex; flex-direction: column; gap: 10px; align-items: center;
+        }
+
+        .game-controls {
+            display: flex; gap: 8px; background: rgba(0,0,0,0.03); padding: 5px 15px; border-radius: 30px;
+            border: 1px solid rgba(0,0,0,0.05); align-items: center; width: 100%; justify-content: center;
+        }
+        .control-item {
+            display: flex; flex-direction: row; align-items: center; gap: 5px;
+            cursor: pointer; position: relative; padding: 4px 10px; border-radius: 15px; transition: 0.2s;
+            color: var(--btn-text);
+        }
+        .control-btn {
+            font-size: 1.2rem; display: flex; align-items: center; justify-content: center;
+            pointer-events: none; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
+        }
+        .control-label { font-family: 'Gaegu'; font-size: 1rem; opacity: 0.8; font-weight: bold; white-space: nowrap; }
+        
+        .control-item.active { background: var(--primary-pastel); color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .control-item.active .control-label { opacity: 1; }
+        
+        .hint-badge {
+            position: absolute; top: -5px; left: 12px; background: #FF6961; color: white;
+            font-size: 0.65rem; width: 15px; height: 15px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-weight: bold; z-index: 5; border: 1px solid white;
+        }
+
+        .mine-wrapper { background: var(--btn-bg); padding: 5px; border-radius: 10px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); display: inline-block; position: relative; }
+        .mine-grid { display: grid; gap: 1px; background: var(--grid-line); border: 1px solid var(--grid-line); }
+        .cell {
+            width: var(--cell-size); height: var(--cell-size); background: var(--cell-bg);
+            display: flex; align-items: center; justify-content: center; font-size: 0.9rem;
+            cursor: pointer; font-weight: bold; transition: background 0.1s; position: relative;
+            overflow: visible;
+        }
+        .cell.revealed { background: var(--cell-revealed); cursor: default; }
+        .cell.mine { background: #ffcdd2; }
+        .cell.flagged { color: #e74c3c; font-size: 0.8rem; }
+        
+        .cell.tutorial-dim { filter: brightness(0.6); pointer-events: none; }
+        .cell.tutorial-focus { z-index: 10; filter: brightness(1.1); box-shadow: 0 0 10px rgba(255, 209, 220, 0.8); animation: pulse-focus 1.5s infinite; }
+        @keyframes pulse-focus { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        
+        .tutorial-finger {
+            position: absolute; 
+            top: 50%; left: 50%;
+            font-size: 2rem; z-index: 20; pointer-events: none;
+            animation: finger-tap 1.5s infinite; filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.3));
+            line-height: 1;
+        }
+        @keyframes finger-tap { 
+            0% { transform: translate(calc(-50% + 15px), calc(-50% + 15px)); opacity: 0; } 
+            20% { opacity: 1; } 
+            50% { transform: translate(-50%, -10%) scale(0.9); } 
+            80% { transform: translate(-50%, -10%) scale(0.9); } 
+            100% { transform: translate(calc(-50% + 15px), calc(-50% + 15px)); opacity: 0; } 
+        }
+
+        .val-1 { color: var(--num-1); } .val-2 { color: var(--num-2); } .val-3 { color: var(--num-3); }
+        .val-4 { color: var(--num-4); } .val-5 { color: var(--num-5); } .val-6 { color: var(--num-6); }
+
+        .shop-header {
+            width: 100%; display: flex; justify-content: space-between; align-items: center;
+            margin: 10px 0 5px 0; border-bottom: 1px dashed var(--accent-pastel); padding-bottom: 3px;
+        }
+        .shop-section-title {
+            text-align: left; font-family: 'Gaegu'; font-size: 1.1rem;
+            color: var(--accent-pastel); font-weight: bold; border-bottom: none; margin: 0; padding: 0;
+        }
+        .shop-reset-link {
+            font-family: 'Gaegu'; font-size: 0.85rem; color: var(--btn-text); opacity: 0.6;
+            cursor: pointer; text-decoration: underline; transition: 0.2s;
+        }
+        .shop-reset-link:hover { opacity: 1; color: var(--primary-pastel); }
+
+        .shop-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); 
+            gap: 8px; 
+            width: 100%; 
+        }
+        .shop-item {
+            background: var(--btn-bg); border: 2px solid var(--grid-line); border-radius: 12px;
+            padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly;
+            position: relative; transition: 0.2s; cursor: pointer; border-bottom-width: 4px;
+            aspect-ratio: 1 / 1; color: var(--btn-text);
+        }
+        .shop-item.owned { border-color: var(--secondary-pastel); }
+        .shop-item.equipped { border-color: var(--primary-pastel); }
+        .shop-item.equipped::before { content: 'E'; position: absolute; top: 3px; left: 5px; color: var(--primary-pastel); font-weight: bold; font-size: 0.7rem; }
+        .item-icon { font-size: 2.8rem; display: flex; align-items: center; gap: 2px;}
+        .hint-count-label { font-size: 0.9rem; font-weight: bold; opacity: 0.8; font-family: 'Gaegu'; margin-left: -3px; }
+        
+        .item-price { 
+            font-size: 0.8rem; display: flex; align-items: center; gap: 2px; 
+            background: rgba(0,0,0,0.05); padding: 1px 6px; border-radius: 20px; font-weight: bold;
+            width: 95%; justify-content: center; white-space: nowrap;
+        }
+        .shop-item.owned .item-price { color: var(--accent-pastel); background: rgba(0,0,0,0.03); }
+        .shop-item.equipped .item-price { color: var(--primary-pastel); background: var(--btn-bg); border: 1px solid var(--primary-pastel); }
+
+        .shop-scroll-area { width: 100%; overflow-y: auto; max-height: calc(100vh - 300px); padding: 5px; padding-right: 8px; }
+
+        .popup-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.2); z-index: 1000;
+            display: flex; align-items: center; justify-content: center;
+            backdrop-filter: blur(2px); opacity: 0; pointer-events: none; transition: 0.3s;
+        }
+        .popup-overlay.show { opacity: 1; pointer-events: auto; }
+        .popup-card { background: white; padding: 25px; border-radius: 20px; text-align: center; max-width: 85%; width: 280px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); border: 3px solid var(--primary-pastel); color: #555; }
+        .purchase-action-btn {
+            padding: 12px 25px; border-radius: 15px; font-size: 1.2rem; font-weight: bold; border: none;
+            flex: 1; cursor: pointer; transition: transform 0.1s;
+        }
+
+        #tutorial-bubble {
+            position: relative;
+            margin-top: 20px;
+            width: 90%; max-width: 400px; background: white; border: 3px solid var(--primary-pastel);
+            border-radius: 15px; padding: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: none; flex-direction: row; gap: 15px; align-items: center; z-index: 100;
+            animation: bounceIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        
+        @keyframes bounceIn {
+            0% { opacity: 0; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        #tutorial-bubble::after {
+            content: ''; position: absolute; 
+            top: -10px; left: 50%; margin-left: -10px;
+            border-width: 0 10px 10px 10px; border-style: solid; border-color: transparent transparent var(--primary-pastel) transparent;
+        }
+        .tuto-char { font-size: 2.5rem; animation: char-bob 2s infinite; }
+        .tuto-text { font-family: 'Gaegu'; font-size: 1.1rem; line-height: 1.3; text-align: left; flex: 1; }
+
+        @keyframes charFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        
+        #confetti { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2000; }
+        
+        @media (min-width: 768px) {
+            .app-container { max-width: 900px; gap: 12px; }
+            .header-title { font-size: 2.5rem; }
+            .nav-btn { font-size: 1.4rem; }
+            
+            #home-username, .stats-username {
+                max-width: 250px; 
+                font-size: 1.4rem; 
+            }
+        }
+
+        /* 모바일 전용 반응형 스타일 */
+        @media (max-width: 600px) {
+            .main-title { font-size: 2.5rem; }
+            .sub-title { font-size: 0.95rem; }
+            .header-title { font-size: 1.6rem; }
+            
+            .menu-grid { gap: 8px; max-width: 100%; }
+            .menu-card { padding: 10px; min-height: 100px; }
+            .menu-card i { font-size: 2rem; margin-bottom: 5px; }
+            .menu-card h3 { font-size: 1rem; }
+            
+            .nav-btn { font-size: 0.8rem; padding: 6px 3px; white-space: nowrap; }
+            
+            .one-line-box { height: 50px; padding: 5px 10px; }
+            .character-hud { font-size: 1.6rem; }
+            .user-coin-display { font-size: 1.0rem; }
+            .user-coin-display i { font-size: 0.9rem; }
+            
+            .level-badge { font-size: 0.75rem; padding: 2px 5px; }
+            .btn-reset { padding: 4px; font-size: 1.1rem; }
+            
+            .custom-placeholder { font-size: 1.0rem; }
+            .user-input { font-size: 1.1rem; }
+
+            .game-controls { padding: 4px 10px; gap: 4px; }
+            .control-item { padding: 4px 6px; }
+            .control-btn { font-size: 1.1rem; }
+            .control-label { font-size: 0.85rem; }
+            
+            .popup-card { width: 90%; padding: 20px; }
+            
+            .tuto-text { font-size: 0.95rem; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="confetti"></canvas>
+    
+    <!-- 홈 화면 -->
+    <div id="home-screen">
+        <div class="title-area" style="text-align: center; margin-bottom: 25px;">
+            <h1 class="main-title" onclick="location.reload()" style="cursor:pointer;">지뢰 찾기</h1>
+            <div class="sub-title">논리력과 사고력을 키워봐요</div>
+        </div>
+        
+        <div style="margin-bottom: 20px; width: 95%; max-width: var(--fixed-max-width);"> 
+            <div class="one-line-box" style="width:100%;">
+                <div id="home-input-view" style="display:none; width:100%; align-items:center; height:100%; gap:8px;">
+                    <div class="dashboard-stats">
+                        <div class="character-hud char-face-target">🙂</div>
+                        <div class="user-coin-display"><i class="fa-solid fa-coins"></i> <span class="app-coins-val">0</span></div>
+                    </div>
+                    <div class="input-container">
+                        <input type="text" id="home-name-input" class="user-input" placeholder=" ">
+                        <div class="custom-placeholder">닉네임을 입력하세요</div>
+                    </div>
+                    <button class="action-btn btn-register" onclick="registerName('home-name-input')">확인</button>
+                </div>
+                <div id="home-info-view" style="display:flex; width:100%; align-items:center; justify-content:space-between; height:100%;">
+                    <div style="display:flex; align-items:center; gap:12px; height:100%; width:100%;">
+                        <div class="dashboard-stats">
+                            <div class="character-hud char-face-target">🙂</div>
+                            <div class="user-coin-display"><i class="fa-solid fa-coins"></i> <span class="app-coins-val">0</span></div>
+                        </div>
+                        <div class="user-info-group">
+                            <span class="level-badge" id="home-lv-badge">Lv.1</span>
+                            <span id="home-username">게스트</span>
+                            <button class="btn-reset" onclick="openResetConfirm()" aria-label="초기화">🔄</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-grid">
+            <div class="menu-card" onclick="enterApp('challenge')">
+                <i class="fa-solid fa-trophy"></i>
+                <h3>도전하기</h3>
+            </div>
+            <div class="menu-card" onclick="enterApp('practice')">
+                <i class="fa-solid fa-gamepad"></i>
+                <h3>연습하기</h3>
+            </div>
+            <div class="menu-card" onclick="enterApp('shop')">
+                <i class="fa-solid fa-store"></i>
+                <h3>아이템 샵</h3>
+            </div>
+            <div class="menu-card" style="border-style: solid; border-color: var(--primary-pastel);" onclick="startTutorial()">
+                <i class="fa-solid fa-graduation-cap" style="color:var(--primary-pastel);"></i>
+                <h3 style="color:var(--primary-pastel);">배워봅시다</h3>
+            </div>
+        </div>
+    </div>
+    
+    <div id="app-screen" class="hidden">
+        <header>
+            <div class="header-top">
+                <div class="header-title" onclick="goHome()">지뢰 찾기</div>
+            </div>
+            <nav class="nav-tabs" id="main-nav-tabs">
+                <button class="nav-btn" id="nav-challenge" onclick="setMode('challenge')">도전하기</button>
+                <button class="nav-btn" id="nav-practice" onclick="setMode('practice')">연습하기</button>
+                <button class="nav-btn" id="nav-shop" onclick="setMode('shop')">아이템 샵</button>
+                <button class="nav-btn" id="nav-tutorial" onclick="setMode('tutorial')">배워봅시다</button>
+            </nav>
+            <div id="tutorial-title" style="display:none; font-family:'Gaegu'; font-size:1.5rem; color:var(--primary-pastel); margin-top:10px;">🎓 초보자 교실</div>
+        </header>
+
+        <div class="app-container">
+            <div id="common-user-dashboard">
+                <div class="one-line-box">
+                    <div class="dashboard-stats">
+                        <div class="character-hud char-face-target" onclick="initGame()">🙂</div>
+                        <div class="user-coin-display"><i class="fa-solid fa-coins"></i> <span class="app-coins-val">0</span></div>
+                    </div>
+                    
+                    <div id="common-input-view" style="display:none; flex:1; align-items:center; height:100%; position:relative;">
+                        <div class="input-container">
+                            <input type="text" id="common-name-input" class="user-input" placeholder=" ">
+                            <div class="custom-placeholder">닉네임을 입력하세요</div>
+                        </div>
+                        <button class="action-btn btn-register" onclick="registerName('common-name-input')">확인</button>
+                    </div>
+
+                    <div id="common-info-view" style="display:none; flex:1; align-items:center; gap:10px;">
+                        <div class="user-info-group">
+                            <span class="level-badge stats-lv-badge">Lv.1</span>
+                            <span class="stats-username">게스트</span>
+                            <button class="btn-reset" onclick="openResetConfirm()" aria-label="초기화">🔄</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tools-panel active" id="tools-panel-container">
+                <!-- 1. 연습하기 패널 -->
+                <div id="panel-practice" class="tool-section hidden">
+                    <div style="display:flex; justify-content:center; gap:6px; width:100%;">
+                        <button class="pastel-btn btn-diff-9" style="flex:1; padding:8px 2px; font-size:0.9rem;" onclick="startPractice(9, 10)">🌱 쉬움</button>
+                        <button class="pastel-btn btn-diff-12" style="flex:1; padding:8px 2px; font-size:0.9rem;" onclick="startPractice(12, 20)">🌿 보통</button>
+                        <button class="pastel-btn btn-diff-15" style="flex:1; padding:8px 2px; font-size:0.9rem;" onclick="startPractice(15, 40)">🌲 어려움</button>
+                    </div>
+                    <div class="game-controls">
+                        <div class="control-item active btn-tool-shovel" onclick="setTool('shovel')">
+                            <span class="control-btn">⛏️</span><span class="control-label">곡괭이</span>
+                        </div>
+                        <div class="control-item btn-tool-flag" onclick="setTool('flag')">
+                            <span class="control-btn">🚩</span><span class="control-label">깃발</span>
+                        </div>
+                        <div style="width:1px; background:rgba(0,0,0,0.1); height:20px; margin:0 5px;"></div>
+                        <div class="control-item" onclick="useHint()">
+                            <div class="hint-badge hint-count-target">2</div>
+                            <span class="control-btn">💡</span><span class="control-label">힌트</span>
+                        </div>
+                        <div class="control-item" onclick="openRestartConfirm('practice')" style="background:transparent; border:none;">
+                            <span class="control-btn" style="color:var(--accent-pastel);">🔄</span><span class="control-label">재시작</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="panel-challenge" class="tool-section hidden">
+                    <div class="game-controls">
+                        <div class="control-item active btn-tool-shovel-chal" onclick="setTool('shovel')">
+                            <span class="control-btn">⛏️</span><span class="control-label">곡괭이</span>
+                        </div>
+                        <div class="control-item btn-tool-flag-chal" onclick="setTool('flag')">
+                            <span class="control-btn">🚩</span><span class="control-label">깃발</span>
+                        </div>
+                        <div style="width:1px; background:rgba(0,0,0,0.1); height:20px; margin:0 5px;"></div>
+                        <div class="control-item" onclick="useHint()">
+                            <div class="hint-badge hint-count-target">2</div>
+                            <span class="control-btn">💡</span><span class="control-label">힌트</span>
+                        </div>
+                        <div class="control-item common-start-btn" onclick="openRestartConfirm('challenge')" style="background:transparent; border:none; display:none;">
+                            <span class="control-btn" style="color:var(--accent-pastel);">🔄</span><span class="control-label">재시작</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="panel-shop" class="tool-section hidden" style="background:transparent; box-shadow:none; padding:0;">
+                    <div class="shop-scroll-area">
+                        <div class="shop-section-title">🎁 소모성 아이템</div>
+                        <div class="shop-grid" id="shop-consumables"></div>
+
+                        <div class="shop-header">
+                            <div class="shop-section-title">👤 캐릭터 이모지</div>
+                            <div class="shop-reset-link" onclick="resetToDefault('char')">원래대로</div>
+                        </div>
+                        <div class="shop-grid" id="shop-chars"></div>
+
+                        <div class="shop-header">
+                            <div class="shop-section-title">🎨 게임 테마</div>
+                            <div class="shop-reset-link" onclick="resetToDefault('theme')">원래대로</div>
+                        </div>
+                        <div class="shop-grid" id="shop-themes"></div>
+                    </div>
+                </div>
+
+                <div id="panel-tutorial" class="tool-section hidden">
+                    <div class="game-controls">
+                        <div class="control-item active btn-tool-shovel-tuto" onclick="setTool('shovel')">
+                            <span class="control-btn">⛏️</span><span class="control-label">곡괭이</span>
+                        </div>
+                        <div class="control-item btn-tool-flag-tuto" onclick="setTool('flag')">
+                            <span class="control-btn">🚩</span><span class="control-label">깃발</span>
+                        </div>
+                    </div>
+                    <div style="text-align:center; margin-top:5px; font-size:0.9rem; color:var(--primary-pastel);" id="tuto-step-indicator">
+                        Step 1/5
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-panel" id="game-area" style="position:relative;">
+                <div id="shop-overlay" style="display:none; text-align:center; padding-top:20px;">
+                    <i class="fa-solid fa-store" style="font-size:3rem; color:#ddd;"></i>
+                    <p style="font-family:'Gaegu'; font-size:1.3rem; color:#aaa; margin-top:10px;">아이템을 구매하세요!</p>
+                </div>
+                <div id="game-content" style="width:100%; display:flex; flex-direction:column; align-items:center;">
+                    <div style="text-align:center; margin-top:5px;">
+                        <div class="mine-wrapper" id="mine-wrapper-main"><div class="mine-grid" id="mine-board"></div></div>
+                        <div style="font-family:'Gaegu'; color:var(--btn-text); opacity:0.8; font-size:1rem; margin-top:8px;">남은 지뢰: <span id="mines-left" style="font-weight:bold; color:var(--accent-pastel);">0</span></div>
+                    </div>
+                    
+                    <div id="tutorial-bubble">
+                        <div class="tuto-char char-face-target">🙂</div>
+                        <div class="tuto-text" id="tuto-text-content">안녕!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="result-popup" class="popup-overlay">
+        <div class="popup-card">
+            <div style="font-size:3rem; margin-bottom:5px;" id="popup-icon">🎉</div>
+            <h2 id="popup-title" style="font-family:'Gaegu'; margin:0; font-size:1.5rem;">성공!</h2>
+            <p id="popup-msg" style="margin:8px 0 15px 0; font-size:0.9rem;">코인을 획득했습니다.</p>
+            <button id="popup-btn" class="pastel-btn" style="background:var(--primary-pastel); color:white; border:none; padding:8px 25px;" onclick="closePopup()">확인</button>
+        </div>
+    </div>
+
+    <div id="confirm-popup" class="popup-overlay">
+        <div class="popup-card">
+            <div style="font-size:2.5rem; margin-bottom:10px;">⚠️</div>
+            <h3 style="font-family:'Gaegu'; margin:0 0 15px 0; font-size:1.4rem;">초기화 할까요?</h3>
+            <p style="font-size:0.95rem; line-height:1.5; margin-bottom:20px;">진행한 게임 정보와 아이템 정보가<br>모두 삭제됩니다.</p>
+            <div style="display:flex; gap:10px;"><button class="pastel-btn purchase-action-btn" style="background:var(--primary-pastel); color:white; border:none;" onclick="resetData()">확인</button><button class="pastel-btn purchase-action-btn" style="background:#eee; color:#888; border:none;" onclick="closeConfirm()">취소</button></div>
+        </div>
+    </div>
+
+    <div id="restart-confirm-popup" class="popup-overlay">
+        <div class="popup-card">
+            <div style="font-size:2.5rem; margin-bottom:10px;">🔄</div>
+            <h3 style="font-family:'Gaegu'; margin:0 0 15px 0; font-size:1.4rem;">다시 시작할까요?</h3>
+            <div style="display:flex; gap:10px; justify-content: center; margin-top: 20px;">
+                <button class="pastel-btn purchase-action-btn" style="background:var(--primary-pastel); color:white; border:none;" onclick="confirmRestart()">확인</button>
+                <button class="pastel-btn purchase-action-btn" style="background:#eee; color:#888; border:none;" onclick="closeRestartConfirm()">취소</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="purchase-popup" class="popup-overlay">
+        <div class="popup-card" style="width: 320px;">
+            <div id="purchase-icon" style="font-size:4rem; margin-bottom:15px;">💡</div>
+            <h3 style="font-family:'Gaegu'; margin:0 0 10px 0; font-size:1.6rem;"><span id="purchase-item-name">아이템</span></h3>
+            <p style="font-size:1.1rem; margin-bottom:25px;">정말로 구매하시겠습니까?<br><span style="font-weight:bold; color:var(--primary-pastel); font-size:1.3rem;"><i class="fa-solid fa-coins"></i> <span id="purchase-price">0</span></span></p>
+            <div style="display:flex; gap:12px;">
+                <button class="purchase-action-btn" style="background:var(--primary-pastel); color:white;" id="purchase-confirm-btn">구매</button>
+                <button class="purchase-action-btn" style="background:#eee; color:#888;" onclick="closePurchasePopup()">취소</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="hint-choice-popup" class="popup-overlay">
+        <div class="popup-card" style="width: 240px; padding: 20px;">
+            <h3 style="font-family:'Gaegu'; font-size:1.3rem; margin:0 0 12px 0;">힌트 선택</h3>
+            <div style="display:flex; flex-direction:column; gap:10px;"><button class="pastel-btn" onclick="selectHintType('2x2')" style="display:flex; align-items:center; gap:10px; padding:10px;"><span style="font-size:1.2rem;">🔍</span><div style="text-align:left;"><div style="font-weight:bold; font-size:1rem;">2x2 정답 보기</div></div></button><button class="pastel-btn" onclick="selectHintType('mine')" style="display:flex; align-items:center; gap:10px; padding:10px;"><span style="font-size:1.2rem;">🚩</span><div style="text-align:left;"><div style="font-weight:bold; font-size:1rem;">지뢰 1개 찾기</div></div></button></div>
+            <button class="pastel-btn" style="margin-top:15px; background:#f0f0f0; border:none; color:#888; font-size:0.9rem;" onclick="closeHintPopup()">닫기</button>
+        </div>
+    </div>
+
+    <div id="loading-popup" class="popup-overlay"><div class="popup-card" style="background:transparent; box-shadow:none; border:none;"><div class="loading-content"><i class="fa-solid fa-hourglass-start loading-icon"></i><p class="loading-text">문제를 준비중입니다...</p></div></div></div>
+
+    <script>
+        document.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'F12' || e.keyCode === 123) { e.preventDefault(); }
+            if (e.ctrlKey && (e.key === 'u' || e.key === 'U')) { e.preventDefault(); }
+            if (e.ctrlKey && e.shiftKey && (e.key === 'i' || e.key === 'I' || e.key === 'j' || e.key === 'J')) { e.preventDefault(); }
+        });
+
+        const GAME_DATA = {
+            profile: {
+                name: "", coins: 0, level: 1, wins: 0,
+                equipped: { theme: 'pastel', char: 'default' },
+                inventory: ['theme_pastel', 'char_default'],
+                hints: 2,
+                tutorialCleared: false
+            },
+            shopItems: [
+                { id: 'hint_1', type: 'consumable', name: '힌트 1개', icon: '💡', price: 30, val: 1 },
+                { id: 'hint_2', type: 'consumable', name: '힌트 2개', icon: '💡', price: 50, val: 2 },
+                { id: 'hint_3', type: 'consumable', name: '힌트 3개', icon: '💡', price: 70, val: 3 },
+                { id: 'char_cat', type: 'char', name: '고양이', icon: '🐱', price: 50, val: 'cat' },
+                { id: 'char_dog', type: 'char', name: '강아지', icon: '🐶', price: 50, val: 'dog' },
+                { id: 'char_rabbit', type: 'char', name: '토끼', icon: '🐰', price: 50, val: 'rabbit' },
+                { id: 'char_bear', type: 'char', name: '곰돌이', icon: '🐻', price: 80, val: 'bear' },
+                { id: 'char_panda', type: 'char', name: '판다', icon: '🐼', price: 80, val: 'panda' },
+                { id: 'char_chick', type: 'char', name: '병아리', icon: '🐤', price: 80, val: 'chick' },
+                { id: 'char_ghost', type: 'char', name: '유령', icon: '👻', price: 110, val: 'ghost' },
+                { id: 'char_alien', type: 'char', name: '외계인', icon: '👽', price: 110, val: 'alien' },
+                { id: 'theme_cafe', type: 'theme', name: '카페', icon: '☕', price: 50, val: 'cafe' },
+                { id: 'theme_dark', type: 'theme', name: '다크', icon: '🌙', price: 50, val: 'dark' },
+                { id: 'theme_sea', type: 'theme', name: '푸른 바다', icon: '🌊', price: 50, val: 'sea' },
+                { id: 'theme_galaxy', type: 'theme', name: '은하수', icon: '🌌', price: 50, val: 'galaxy' },
+                { id: 'theme_strawberry', type: 'theme', name: '딸기', icon: '🍓', price: 50, val: 'strawberry' },
+                { id: 'theme_forest', type: 'theme', name: '숲', icon: '🌳', price: 50, val: 'forest' },
+                { id: 'theme_orange', type: 'theme', name: '오렌지', icon: '🍊', price: 50, val: 'orange' },
+                { id: 'theme_rainbow', type: 'theme', name: '무지개', icon: '🌈', price: 50, val: 'rainbow' }
+            ],
+            state: { mode: 'practice', tool: 'shovel', isPlaying: false, grid: [], rows: 9, cols: 9, totalMines: 10, currentHints: 2, firstClick: true, lastClickedIdx: -1, tutorialStep: 0 }
+        };
+
+        const TUTORIAL_SCENARIOS = [
+            {
+                rows: 3, cols: 3, mines: [8],
+                initOpen: [4],
+                msg: "반가워요! 숫자 '1'은 주변 8칸 중 지뢰가 딱 하나라는 뜻이에요. 남은 칸이 하나뿐이니, 거기가 확실히 지뢰겠죠? 깃발을 꽂아보세요!",
+                targetIdx: 8, requiredTool: 'flag', nextDelay: 1200,
+                successMsg: "정답이에요! 확실한 곳부터 찾는 게 핵심이랍니다."
+            },
+            {
+                rows: 4, cols: 4, mines: [5],
+                initOpen: [6], initFlag: [5],
+                msg: "잘 봐요! 숫자 '1' 주변에 이미 깃발이 하나 꽂혀있네요? 그럼 나머지 주변 칸들은 모두 안전하다는 뜻이에요! 안전한 칸을 눌러보세요.",
+                targetIdx: 1, requiredTool: 'shovel', nextDelay: 1500,
+                successMsg: "맞아요! 깃발이 확실하면 나머지는 과감하게 열어도 돼요."
+            },
+            {
+                rows: 3, cols: 5, 
+                mines: [0, 2], 
+                initOpen: [5, 6, 7, 8, 10, 11, 12, 13, 14], 
+                msg: "가장 중요한 **1-2 패턴**입니다! 왼쪽 벽의 '1'과 그 옆의 '2'를 보세요. '1'은 지뢰를 하나만 가질 수 있으니, 벽 쪽이 아닌 '2'의 바깥쪽(오른쪽 대각선)이 무조건 지뢰입니다!",
+                targetIdx: 2, requiredTool: 'flag', nextDelay: 2000,
+                successMsg: "정확해요! 1-2 패턴에서 2의 바깥쪽은 언제나 지뢰랍니다."
+            },
+            {
+                rows: 3, cols: 5, mines: [0, 2], 
+                initOpen: [5, 6, 7, 10, 11, 12, 13, 14], 
+                msg: "응용편인 **1-2-1 패턴**입니다! 1이 왼쪽 벽에 붙어있고, 2 옆에 1이 있죠? 1-2 규칙을 양쪽에 적용하면 양쪽 끝이 지뢰입니다.",
+                targetIdx: 0, requiredTool: 'flag', nextDelay: 500,
+                successMsg: "좋아요! 하나 찾았고..."
+            },
+            {
+                rows: 3, cols: 5, mines: [0, 2],
+                initOpen: [5, 6, 7, 10, 11, 12, 13, 14], initFlag: [0, 2], 
+                msg: "나머지 오른쪽 지뢰에도 깃발을 꽂아주세요. 1-2 논리에 따르면 여기도 확실하죠!",
+                targetIdx: 2, requiredTool: 'flag', nextDelay: 1000,
+                successMsg: "완벽해요! 양쪽 날개가 모두 지뢰입니다."
+            },
+            {
+                rows: 3, cols: 5, mines: [0, 2],
+                initOpen: [5, 6, 7, 10, 11, 12, 13, 14], initFlag: [0, 2],
+                msg: "마무리해볼까요? 가운데 '2'를 보세요. 이미 양쪽에 깃발(지뢰)을 2개 찾았으니... 가운데는 안전하겠죠?",
+                targetIdx: 1, requiredTool: 'shovel', nextDelay: 2000,
+                successMsg: "축하합니다! 이제 당신은 패턴의 고수!"
+            }
+        ];
+
+        const CHAR_EMOJIS = {
+            'default': { normal: '🙂', win: '🥰', dead: '😵' },
+            'cat': { normal: '🐱', win: '😻', dead: '😿' },
+            'dog': { normal: '🐶', win: '🦴', dead: '🐕‍🦺' },
+            'rabbit': { normal: '🐰', win: '🥕', dead: '😨' },
+            'bear': { normal: '🐻', win: '🍯', dead: '😴' },
+            'panda': { normal: '🐼', win: '🎋', dead: '🐼' },
+            'chick': { normal: '🐤', win: '🐛', dead: '🍗' },
+            'ghost': { normal: '👻', win: '🍭', dead: '🕯️' },
+            'alien': { normal: '👽', win: '🚀', dead: '🛸' }
+        };
+
+        window.onload = () => { 
+            loadData(); 
+            updateUI(); 
+            checkUserStatus(); 
+            const inputs = ['home-name-input', 'common-name-input'];
+            inputs.forEach(id => {
+                const el = document.getElementById(id);
+                if(el) {
+                    el.addEventListener('input', function(e) {
+                        if(this.value.length > 6) {
+                            this.value = this.value.slice(0, 6);
+                            showPopup('알림', '6글자 이하로 입력해 주세요');
+                        }
+                    });
+                }
+            });
+        };
+
+        function loadData() { 
+            const saved = localStorage.getItem('mine_profile'); 
+            if(saved) {
+                GAME_DATA.profile = JSON.parse(saved); 
+                if(GAME_DATA.profile.tutorialCleared === undefined) {
+                    GAME_DATA.profile.tutorialCleared = false;
+                }
+            }
+            applyTheme(GAME_DATA.profile.equipped.theme); 
+        }
+        function saveData() { localStorage.setItem('mine_profile', JSON.stringify(GAME_DATA.profile)); updateUI(); }
+        
+        function openResetConfirm() { document.getElementById('confirm-popup').classList.add('show'); }
+        function closeConfirm() { document.getElementById('confirm-popup').classList.remove('show'); }
+        function resetData() { localStorage.removeItem('mine_profile'); location.reload(); }
+
+        function checkUserStatus() {
+            const name = GAME_DATA.profile.name, hasName = name && name !== "" && name !== "게스트";
+            const hIn = document.getElementById('home-input-view'), hIf = document.getElementById('home-info-view');
+            if(hIn && hIf) { hIn.style.display = hasName ? 'none' : 'flex'; hIf.style.display = hasName ? 'flex' : 'none'; }
+            const cIn = document.getElementById('common-input-view'), cIf = document.getElementById('common-info-view');
+            if(cIn && cIf) {
+                cIn.style.display = hasName ? 'none' : 'flex';
+                cIf.style.display = hasName ? 'flex' : 'none';
+                const startBtns = document.querySelectorAll('.common-start-btn');
+                startBtns.forEach(btn => { btn.style.display = hasName && GAME_DATA.state.mode === 'challenge' ? 'flex' : 'none'; });
+            }
+            document.querySelectorAll('.stats-username').forEach(el => el.innerText = name || "게스트");
+            const homeUserText = document.getElementById('home-username');
+            if(homeUserText) homeUserText.innerText = name || "게스트";
+            document.querySelectorAll('.stats-lv-badge').forEach(el => el.innerText = `Lv.${GAME_DATA.profile.level}`);
+        }
+
+        function registerName(id) {
+            const val = document.getElementById(id).value.trim(); if(!val) return; 
+            if (val === '지뢰제거완료') {
+                GAME_DATA.profile.hints = 9999; GAME_DATA.profile.coins = 9999;
+                GAME_DATA.shopItems.forEach(item => { if (item.type !== 'consumable' && !GAME_DATA.profile.inventory.includes(item.id)) { GAME_DATA.profile.inventory.push(item.id); } });
+            }
+            GAME_DATA.profile.name = val; saveData(); checkUserStatus();
+            if (GAME_DATA.state.mode === 'challenge') { startChallenge(); }
+        }
+
+        function enterApp(mode) { 
+            if (!GAME_DATA.profile.name || GAME_DATA.profile.name === "") {
+                showPopup('알림', '닉네임을 먼저 입력해주세요!');
+                setTimeout(() => document.getElementById('home-name-input').focus(), 100);
+                return;
+            }
+            document.getElementById('home-screen').classList.add('hidden'); 
+            document.getElementById('app-screen').classList.remove('hidden'); 
+            setMode(mode); 
+        }
+        function goHome() { document.getElementById('home-screen').classList.remove('hidden'); document.getElementById('app-screen').classList.add('hidden'); checkUserStatus(); setMode('none'); }
+
+        function setMode(mode) {
+            GAME_DATA.state.mode = mode;
+            const navTabs = document.getElementById('main-nav-tabs');
+            const tutoTitle = document.getElementById('tutorial-title');
+            if(mode === 'tutorial') {
+                navTabs.style.display = 'flex'; tutoTitle.style.display = 'none';
+            } else {
+                navTabs.style.display = 'flex'; tutoTitle.style.display = 'none';
+            }
+
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            const navBtn = document.getElementById(`nav-${mode}`); if(navBtn) navBtn.classList.add('active');
+            
+            document.querySelectorAll('.tools-panel .tool-section').forEach(sec => sec.classList.add('hidden'));
+            const panel = document.getElementById(`panel-${mode}`); if(panel) panel.classList.remove('hidden');
+            
+            const gC = document.getElementById('game-content'), sO = document.getElementById('shop-overlay');
+            const bubble = document.getElementById('tutorial-bubble');
+            
+            if (mode === 'shop') { 
+                gC.style.display = 'none'; sO.style.display = 'block'; bubble.style.display = 'none'; renderShop(); 
+            } else if (mode === 'tutorial') {
+                gC.style.display = 'flex'; sO.style.display = 'none'; bubble.style.display = 'flex';
+                initTutorial(0);
+            } else { 
+                gC.style.display = 'flex'; sO.style.display = 'none'; bubble.style.display = 'none';
+                if(mode === 'challenge') { if(!GAME_DATA.profile.name) { GAME_DATA.state.rows = 9; GAME_DATA.state.cols = 9; GAME_DATA.state.totalMines = 10; initGame(); } else { startChallenge(); } }
+                if(mode === 'practice') startPractice(9, 10); 
+            }
+            checkUserStatus();
+            syncToolsWidth();
+        }
+
+        let pendingRestartMode = null;
+        function openRestartConfirm(mode) {
+            pendingRestartMode = mode;
+            document.getElementById('restart-confirm-popup').classList.add('show');
+        }
+        function closeRestartConfirm() {
+            document.getElementById('restart-confirm-popup').classList.remove('show');
+            pendingRestartMode = null;
+        }
+        function confirmRestart() {
+            const modeToRestart = pendingRestartMode; 
+            closeRestartConfirm();
+            
+            if (modeToRestart === 'challenge') startChallenge();
+            else if (modeToRestart === 'practice') startPractice(GAME_DATA.state.rows, GAME_DATA.state.totalMines);
+        }
+
+        function startPractice(r, c) { GAME_DATA.state.rows = r; GAME_DATA.state.cols = r; GAME_DATA.state.totalMines = c; initGame(); }
+        function startChallenge() { if(!GAME_DATA.profile.name || GAME_DATA.profile.name === "게스트") return; const lv = GAME_DATA.profile.level, s = Math.min(9 + Math.floor((lv - 1) / 3), 15), m = 10 + (lv * 2); GAME_DATA.state.rows = s; GAME_DATA.state.cols = s; GAME_DATA.state.totalMines = m; initGame(); }
+        
+        function startTutorial() { enterApp('tutorial'); }
+
+        function initTutorial(stepIdx) {
+            if (stepIdx >= TUTORIAL_SCENARIOS.length) {
+                if (!GAME_DATA.profile.tutorialCleared) {
+                    GAME_DATA.profile.coins += 50; 
+                    GAME_DATA.profile.tutorialCleared = true;
+                    saveData();
+                    showPopup('튜토리얼 완료!', '축하합니다! 이제 실전입니다.\n첫 완료 보상 50코인을 드립니다.');
+                } else {
+                    showPopup('튜토리얼 완료!', '축하합니다! 복습을 완료하셨군요.\n이제 실전으로 떠나볼까요?');
+                }
+                
+                document.getElementById('popup-btn').onclick = () => { closePopup(); enterApp('practice'); };
+                return;
+            }
+
+            GAME_DATA.state.tutorialStep = stepIdx;
+            const scenario = TUTORIAL_SCENARIOS[stepIdx];
+            GAME_DATA.state.rows = scenario.rows;
+            GAME_DATA.state.cols = scenario.cols;
+            GAME_DATA.state.totalMines = scenario.mines.length;
+            GAME_DATA.state.grid = [];
+            GAME_DATA.state.isPlaying = true;
+            
+            document.getElementById('tuto-text-content').innerText = scenario.msg;
+            document.getElementById('tuto-step-indicator').innerText = `Step ${stepIdx + 1}/${TUTORIAL_SCENARIOS.length}`;
+            
+            setTool(scenario.requiredTool);
+            if(scenario.requiredTool === 'shovel') {
+                document.querySelector('.btn-tool-shovel-tuto').click();
+            } else {
+                document.querySelector('.btn-tool-flag-tuto').click();
+            }
+
+            for(let i=0; i<scenario.rows * scenario.cols; i++) {
+                const isMine = scenario.mines.includes(i);
+                GAME_DATA.state.grid.push({ isMine: isMine, isOpen: false, isFlag: false, count: 0, index: i });
+            }
+            
+            GAME_DATA.state.grid.forEach(cell => {
+                if(cell.isMine) return;
+                let c = 0;
+                getNeighbors(cell.index).forEach(n => { if(GAME_DATA.state.grid[n].isMine) c++; });
+                cell.count = c;
+            });
+
+            if (scenario.initOpen) scenario.initOpen.forEach(idx => GAME_DATA.state.grid[idx].isOpen = true);
+            if (scenario.initFlag) scenario.initFlag.forEach(idx => GAME_DATA.state.grid[idx].isFlag = true);
+
+            updateMinesLeft();
+            adjustCellSize(scenario.cols);
+            syncToolsWidth();
+            renderBoard();
+            
+            const targetEl = document.querySelector(`.cell[data-idx="${scenario.targetIdx}"]`);
+            if(targetEl) {
+                targetEl.classList.add('tutorial-focus');
+                const finger = document.createElement('div');
+                finger.className = 'tutorial-finger';
+                finger.innerText = '👆';
+                targetEl.appendChild(finger);
+            }
+            
+            document.querySelectorAll('.cell').forEach(el => {
+                const idx = parseInt(el.dataset.idx);
+                if(idx !== scenario.targetIdx && !GAME_DATA.state.grid[idx].isOpen && !GAME_DATA.state.grid[idx].isFlag) {
+                    el.classList.add('tutorial-dim');
+                }
+            });
+        }
+
+        function initGame() {
+            const { rows, cols } = GAME_DATA.state; GAME_DATA.state.grid = []; GAME_DATA.state.isPlaying = true; GAME_DATA.state.firstClick = true; GAME_DATA.state.currentHints = GAME_DATA.profile.hints; GAME_DATA.state.lastClickedIdx = -1; 
+            document.querySelectorAll('.hint-count-target').forEach(el => el.innerText = GAME_DATA.state.currentHints);
+            for(let i=0; i<rows*cols; i++) GAME_DATA.state.grid.push({ isMine: false, isOpen: false, isFlag: false, count: 0, index: i });
+            updateCharFace('normal'); updateMinesLeft(); adjustCellSize(cols); syncToolsWidth(); renderBoard();
+        }
+
+        function syncToolsWidth() { }
+
+        function adjustCellSize(cols) { 
+            const isDesktop = window.innerWidth >= 768;
+            const padding = 20; 
+            const maxBoardWidth = isDesktop ? 600 : Math.min(window.innerWidth - padding, 550);
+            const maxBoardHeight = window.innerHeight * 0.6; 
+            const cellHeightLimit = Math.floor(maxBoardHeight / (cols)); 
+            let s = Math.floor(maxBoardWidth / cols); 
+            if(s > cellHeightLimit) s = cellHeightLimit;
+            if(s > 40) s = 40; 
+            if(s < 18) s = 18; 
+            document.documentElement.style.setProperty('--cell-size', `${s}px`); 
+        }
+
+        function renderBoard() {
+            const b = document.getElementById('mine-board'), { cols } = GAME_DATA.state; b.style.gridTemplateColumns = `repeat(${cols}, var(--cell-size))`; b.innerHTML = '';
+            GAME_DATA.state.grid.forEach((cell, idx) => { const el = document.createElement('div'); el.className = 'cell'; el.dataset.idx = idx; el.onclick = () => handleCellClick(idx); el.oncontextmenu = (e) => { e.preventDefault(); handleRightClick(idx); }; if (cell.isOpen) { el.classList.add('revealed'); if (cell.isMine) { el.classList.add('mine'); el.innerText = '💣'; } else if (cell.count > 0) { el.classList.add(`val-${cell.count}`); el.innerText = cell.count; } } else if (cell.isFlag) { el.classList.add('flagged'); el.innerText = '🚩'; } b.appendChild(el); });
+        }
+
+        function placeMines(excl) { const { totalMines, grid } = GAME_DATA.state; let p = 0; while(p < totalMines) { const r = Math.floor(Math.random() * grid.length); if(r !== excl && !grid[r].isMine) { grid[r].isMine = true; p++; } } for(let i=0; i<grid.length; i++) { if(grid[i].isMine) continue; let c = 0; getNeighbors(i).forEach(n => { if(grid[n].isMine) c++; }); grid[i].count = c; } }
+        function getNeighbors(idx) { const r = GAME_DATA.state.rows, c = GAME_DATA.state.cols, row = Math.floor(idx / c), col = idx % c, res = []; for(let dr=-1; dr<=1; dr++) { for(let dc=-1; dc<=1; dc++) { if(dr===0 && dc===0) continue; const nr = row + dr, nc = col + dc; if(nr>=0 && nr<r && nc>=0 && nc<c) res.push(nr*c + nc); } } return res; }
+
+        function showAnim(c, t) { 
+            const iD = t === 'dust';
+            const a = document.createElement('div');
+            let animClass = 'anim-dust';
+            if (t === 'dig') animClass = 'anim-shovel';
+            else if (t === 'flag' || t === 'plant') animClass = 'anim-flag';
+            a.className = 'anim-element ' + animClass;
+            if (!iD) a.innerText = t === 'dig' ? '⛏️' : '🚩'; 
+            if (t === 'flag' || t === 'plant') {
+                const visiblePanel = document.querySelector('.tools-panel .tool-section:not(.hidden)');
+                let flagBtn = null;
+                if(visiblePanel) {
+                    flagBtn = visiblePanel.querySelector('.btn-tool-flag, .btn-tool-flag-chal, .btn-tool-flag-tuto');
+                }
+                let startX = 0; let startY = 200; 
+                if(flagBtn) {
+                    const btnRect = flagBtn.getBoundingClientRect();
+                    const cellRect = c.getBoundingClientRect();
+                    if (btnRect.width > 0 && btnRect.height > 0) {
+                        startX = (btnRect.left + btnRect.width/2) - (cellRect.left + cellRect.width/2);
+                        startY = (btnRect.top + btnRect.height/2) - (cellRect.top + cellRect.height/2);
+                    }
+                }
+                a.style.setProperty('--start-x', `${startX}px`);
+                a.style.setProperty('--start-y', `${startY}px`);
+            }
+            if (iD) { 
+                const w = document.getElementById('mine-wrapper-main'), cr = c.getBoundingClientRect(), wr = w.getBoundingClientRect(); 
+                a.style.top = (cr.top - wr.top + cr.height/2) + 'px'; 
+                a.style.left = (cr.left - wr.left + cr.width/2) + 'px'; 
+                w.appendChild(a); 
+            } else { c.appendChild(a); }
+            setTimeout(() => a.remove(), 1000); 
+        }
+        
+        function handleCellClick(idx) { 
+            if(!GAME_DATA.state.isPlaying) return; 
+            if(GAME_DATA.state.mode === 'tutorial') {
+                const step = TUTORIAL_SCENARIOS[GAME_DATA.state.tutorialStep];
+                if(idx !== step.targetIdx) return; 
+                if(step.requiredTool === 'flag') { handleRightClick(idx); return; } 
+                const cell = GAME_DATA.state.grid[idx];
+                if(cell.isFlag || cell.isOpen) return;
+                const el = document.querySelector(`.cell[data-idx="${idx}"]`);
+                showAnim(el, 'dig');
+                setTimeout(() => { 
+                    showAnim(el, 'dust'); 
+                    openCell(idx); 
+                    renderBoard(); 
+                    document.getElementById('tuto-text-content').innerText = step.successMsg;
+                    setTimeout(() => initTutorial(GAME_DATA.state.tutorialStep + 1), step.nextDelay);
+                }, 400);
+                return;
+            }
+            GAME_DATA.state.lastClickedIdx = idx; 
+            if(GAME_DATA.state.tool === 'flag') { handleRightClick(idx); return; } 
+            const cell = GAME_DATA.state.grid[idx]; if(cell.isFlag || cell.isOpen) return; const el = document.querySelector(`.cell[data-idx="${idx}"]`); showAnim(el, 'dig'); setTimeout(() => { showAnim(el, 'dust'); if(GAME_DATA.state.firstClick) { placeMines(idx); GAME_DATA.state.firstClick = false; } if(cell.isMine) gameOver(); else { openCell(idx); checkWin(); renderBoard(); } }, 400); 
+        }
+
+        function handleRightClick(idx) { 
+            if(!GAME_DATA.state.isPlaying) return; 
+            if(GAME_DATA.state.mode === 'tutorial') {
+                const step = TUTORIAL_SCENARIOS[GAME_DATA.state.tutorialStep];
+                if(idx !== step.targetIdx) return;
+                if(step.requiredTool !== 'flag') return; 
+                const cell = GAME_DATA.state.grid[idx];
+                if(cell.isOpen) return;
+                cell.isFlag = !cell.isFlag;
+                const el = document.querySelector(`.cell[data-idx="${idx}"]`);
+                if(cell.isFlag) { 
+                    el.classList.add('flagged'); el.innerText = '🚩'; showAnim(el, 'plant'); 
+                    document.getElementById('tuto-text-content').innerText = step.successMsg;
+                    setTimeout(() => initTutorial(GAME_DATA.state.tutorialStep + 1), step.nextDelay);
+                } else { el.classList.remove('flagged'); el.innerText = ''; }
+                updateMinesLeft();
+                return;
+            }
+            GAME_DATA.state.lastClickedIdx = idx; const cell = GAME_DATA.state.grid[idx]; if(cell.isOpen) return; cell.isFlag = !cell.isFlag; const el = document.querySelector(`.cell[data-idx="${idx}"]`); if(cell.isFlag) { el.classList.add('flagged'); el.innerText = '🚩'; showAnim(el, 'plant'); } else { el.classList.remove('flagged'); el.innerText = ''; } updateMinesLeft(); 
+        }
+        function openCell(idx) { const cell = GAME_DATA.state.grid[idx]; if(cell.isOpen || cell.isFlag) return; cell.isOpen = true; if(cell.count === 0) getNeighbors(idx).forEach(n => openCell(n)); }
+        function useHint() { if(!GAME_DATA.state.isPlaying || GAME_DATA.state.firstClick) return; if (GAME_DATA.profile.hints <= 0) { showPopup('알림', '힌트가 없습니다.'); return; } document.getElementById('hint-choice-popup').classList.add('show'); }
+        function closeHintPopup() { document.getElementById('hint-choice-popup').classList.remove('show'); }
+        function selectHintType(t) { closeHintPopup(); setTimeout(() => { let success = false; if (t === '2x2') { success = applyHint2x2(); } else { success = applyHintMine(); } if (success) { if (GAME_DATA.profile.name !== '지뢰제거완료') { GAME_DATA.profile.hints--; } saveData(); updateUI(); } else { showPopup('알림', '사용할 수 있는 힌트가 없습니다.'); } }, 300); }
+        function applyHint2x2() { const { rows, cols, grid, lastClickedIdx } = GAME_DATA.state; const cands = []; for (let r = 0; r < rows - 1; r++) { for (let c = 0; c < cols - 1; c++) { const idx = r * cols + c, area = [idx, idx + 1, idx + cols, idx + cols + 1]; if (area.some(i => !grid[i].isOpen)) cands.push({idx, area}); } } if (cands.length === 0) return false; if (lastClickedIdx !== -1) { const tr = Math.floor(lastClickedIdx / cols), tc = lastClickedIdx % cols; cands.sort((a,b) => (Math.abs(Math.floor(a.idx/cols)-tr)+Math.abs(a.idx%cols-tc)) - (Math.abs(Math.floor(b.idx/cols)-tr)+Math.abs(b.idx%cols-tc))); } cands[0].area.forEach((idx, i) => { setTimeout(() => { const cell = grid[idx], el = document.querySelector(`.cell[data-idx="${idx}"]`); if (!cell.isOpen) { if (cell.isMine) { cell.isFlag = true; el.classList.add('flagged'); el.innerText = '🚩'; showAnim(el, 'plant'); } else { cell.isFlag = false; openCell(idx); renderBoard(); } el.classList.add('hint-target'); } if (i === 3) { checkWin(); updateMinesLeft(); } }, i * 200); }); return true; }
+        function applyHintMine() { const { grid, lastClickedIdx, cols } = GAME_DATA.state; let mines = grid.filter(c => c.isMine && !c.isFlag && !c.isOpen); if (mines.length === 0) return false; if (lastClickedIdx !== -1) { const tr = Math.floor(lastClickedIdx / cols), tc = lastClickedIdx % cols; mines.sort((a,b) => (Math.abs(Math.floor(a.index/cols)-tr)+Math.abs(a.index%cols-tc)) - (Math.abs(Math.floor(b.index/cols)-tr)+Math.abs(b.index%cols-tc))); } const t = mines[0]; t.isFlag = true; const el = document.querySelector(`.cell[data-idx="${t.index}"]`); el.classList.add('flagged'); el.innerText = '🚩'; showAnim(el, 'plant'); el.classList.add('hint-target'); checkWin(); updateMinesLeft(); return true; }
+        function updateMinesLeft() { document.getElementById('mines-left').innerText = GAME_DATA.state.totalMines - GAME_DATA.state.grid.filter(c => c.isFlag).length; }
+        function gameOver() { GAME_DATA.state.isPlaying = false; updateCharFace('dead'); document.body.classList.add('shake-effect'); setTimeout(() => document.body.classList.remove('shake-effect'), 500); GAME_DATA.state.grid.forEach(c => { if(c.isMine) c.isOpen = true; }); renderBoard(); setTimeout(() => { document.getElementById('popup-btn').onclick = () => { closePopup(); triggerLoadingSequence(); }; showPopup('실패', '지뢰가 터졌습니다 ㅠㅠ\n다시 시작합니다.'); }, 300); }
+        function checkWin() { if(GAME_DATA.state.grid.filter(c => !c.isMine).every(c => c.isOpen)) { GAME_DATA.state.isPlaying = false; updateCharFace('win'); triggerConfetti(); let r = 0; if(GAME_DATA.state.mode === 'challenge') { r = 10; GAME_DATA.profile.level++; GAME_DATA.profile.wins++; } else { const rs = GAME_DATA.state.rows; r = rs === 9 ? 1 : rs === 12 ? 2 : 3; } GAME_DATA.profile.coins += r; saveData(); document.getElementById('popup-btn').onclick = () => { closePopup(); triggerLoadingSequence(); }; showPopup('성공!', `축하합니다! ${r} 코인 획득!`); } }
+        function triggerLoadingSequence() { const loader = document.getElementById('loading-popup'); loader.classList.add('show'); setTimeout(() => { loader.classList.remove('show'); if(GAME_DATA.state.mode === 'challenge') startChallenge(); else startPractice(GAME_DATA.state.rows, GAME_DATA.state.totalMines); }, 1500); }
+        function setTool(t) { GAME_DATA.state.tool = t; document.querySelectorAll('.control-item').forEach(btn => btn.classList.remove('active')); const cls = t === 'shovel' ? '.btn-tool-shovel, .btn-tool-shovel-chal, .btn-tool-shovel-tuto' : '.btn-tool-flag, .btn-tool-flag-chal, .btn-tool-flag-tuto'; document.querySelectorAll(cls).forEach(b => b.classList.add('active')); }
+        function resetToDefault(type) { if (type === 'char') { GAME_DATA.profile.equipped.char = 'default'; updateCharFace('normal'); } else if (type === 'theme') { GAME_DATA.profile.equipped.theme = 'pastel'; applyTheme('pastel'); } saveData(); renderShop(); }
+        function showPopup(t, m) { document.getElementById('popup-title').innerText = t; document.getElementById('popup-msg').innerText = m; document.getElementById('result-popup').classList.add('show'); }
+        function closePopup() { document.getElementById('result-popup').classList.remove('show'); }
+        function triggerConfetti() { const c = document.getElementById('confetti'), ctx = c.getContext('2d'); c.width = window.innerWidth; c.height = window.innerHeight; const conf = [], cls = ['#81C784', '#C8E6C9', '#388E3C', '#FFD54F', '#4DB6AC']; for(let i=0; i<80; i++) conf.push({ x: Math.random()*c.width, y: Math.random()*c.height-c.height, color: cls[Math.floor(Math.random()*cls.length)], size: Math.random()*5+4, speed: Math.random()*3+2, angle: Math.random()*360 }); function anim() { ctx.clearRect(0,0,c.width, c.height); let act = false; conf.forEach(p => { p.y += p.speed; p.angle += 2; ctx.fillStyle = p.color; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.angle*Math.PI/180); ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size); ctx.restore(); if(p.y < c.height) act = true; }); if(act) requestAnimationFrame(anim); else ctx.clearRect(0,0,c.width, c.height); } anim(); }
+        
+        function updateUI() {
+            const p = GAME_DATA.profile;
+            document.querySelectorAll('.app-coins-val').forEach(el => el.innerText = p.coins);
+            document.querySelectorAll('.hint-count-target').forEach(el => el.innerText = p.hints); 
+            updateCharFace('normal');
+        }
+
+        function applyTheme(t) {
+            document.body.className = '';
+            if(t && t !== 'pastel') document.body.classList.add(`theme-${t}`);
+        }
+
+        function updateCharFace(s) {
+            const cK = GAME_DATA.profile.equipped.char || 'default', e = CHAR_EMOJIS[cK] || CHAR_EMOJIS['default'];
+            document.querySelectorAll('.char-face-target').forEach(el => { el.innerText = e[s]; el.classList.remove('dead', 'win'); if(s === 'dead') el.classList.add('dead'); if(s === 'win') el.classList.add('win'); });
+        }
+
+        function equipItem(id) { 
+            const i = GAME_DATA.shopItems.find(x => x.id === id); 
+            if (!i) return;
+            if(i.type === 'theme') { 
+                GAME_DATA.profile.equipped.theme = i.val; 
+                applyTheme(i.val); 
+            } else if(i.type === 'char') { 
+                GAME_DATA.profile.equipped.char = i.val; 
+                updateCharFace('normal'); 
+            } 
+            saveData(); 
+            renderShop(); 
+        }
+
+        function renderShop() {
+            const consumableGrid = document.getElementById('shop-consumables'), charGrid = document.getElementById('shop-chars'), themeGrid = document.getElementById('shop-themes');
+            consumableGrid.innerHTML = ''; charGrid.innerHTML = ''; themeGrid.innerHTML = '';
+            GAME_DATA.shopItems.forEach(item => {
+                const el = document.createElement('div'); el.className = 'shop-item';
+                const isEq = (item.type === 'theme' && GAME_DATA.profile.equipped.theme === item.val) || (item.type === 'char' && GAME_DATA.profile.equipped.char === item.val);
+                const isOwned = GAME_DATA.profile.inventory.includes(item.id) || item.type === 'consumable';
+                if(isOwned && item.type !== 'consumable') el.classList.add('owned');
+                if(isEq) el.classList.add('equipped');
+                el.onclick = () => { if (item.type === 'consumable') openPurchasePopup(item.id); else if (isOwned) equipItem(item.id); else openPurchasePopup(item.id); };
+                
+                let priceText = "";
+                if (item.type === 'consumable') { priceText = `<i class="fa-solid fa-coins"></i> ${item.price}`; } 
+                else if (isEq) { priceText = "적용중"; } 
+                else if (isOwned) { priceText = "구매 완료"; } 
+                else { priceText = `<i class="fa-solid fa-coins"></i> ${item.price}`; }
+
+                let iconHtml = `<div class="item-icon">${item.icon}${item.type === 'consumable' ? `<span class="hint-count-label">x${item.val}</span>` : ''}</div>`;
+                el.innerHTML = `${iconHtml}<div class="item-price">${priceText}</div>`;
+                if (item.type === 'consumable') consumableGrid.appendChild(el); else if (item.type === 'char') charGrid.appendChild(el); else if (item.type === 'theme') themeGrid.appendChild(el);
+            });
+        }
+        
+        let pendingPurchaseId = null;
+        function openPurchasePopup(id) {
+            const item = GAME_DATA.shopItems.find(x => x.id === id);
+            if(!item) return;
+            pendingPurchaseId = id;
+            document.getElementById('purchase-item-name').innerText = item.name;
+            document.getElementById('purchase-icon').innerText = item.icon;
+            document.getElementById('purchase-price').innerText = item.price;
+            document.getElementById('purchase-popup').classList.add('show');
+            document.getElementById('purchase-confirm-btn').onclick = confirmPurchase;
+        }
+
+        function closePurchasePopup() {
+            document.getElementById('purchase-popup').classList.remove('show');
+            pendingPurchaseId = null;
+        }
+
+        function confirmPurchase() {
+            const id = pendingPurchaseId;
+            const item = GAME_DATA.shopItems.find(x => x.id === id);
+            closePurchasePopup();
+            
+            if(GAME_DATA.profile.coins >= item.price) {
+                GAME_DATA.profile.coins -= item.price;
+                if(item.type === 'consumable') {
+                    GAME_DATA.profile.hints += item.val;
+                } else {
+                    GAME_DATA.profile.inventory.push(id);
+                }
+                saveData();
+                renderShop();
+                showPopup('구매 성공', `${item.name}을(를) 구매했습니다!`);
+            } else {
+                showPopup('잔액 부족', '코인이 부족합니다.');
+            }
+        }
+    </script>
+</body>
+</html>
